@@ -39,16 +39,42 @@ async function loadAnalytics() {
 
     const count = data.length;
 
-    // 4. Calculate averages (rounded to 1 decimal place) and update the page
-    document.getElementById("avgHours").textContent = (totalHours / count).toFixed(1);
-    document.getElementById("avgDistractions").textContent = (totalDistractions / count).toFixed(1);
-    document.getElementById("avgMentalHealth").textContent = (totalMentalHealth / count).toFixed(1);
-    document.getElementById("avgSleepQuality").textContent = (totalSleepQuality / count).toFixed(1);
-    document.getElementById("avgSleepDeficiency").textContent = (totalSleepDeficiency / count).toFixed(1);
+    const toPercent = (total) => {
+        const avg = total / count;
+        const pct = ((avg + 3) / 6) * 100; // Change 3 and 6 to 6 and 12 if max score is ±6
+        return Math.max(0, Math.min(100, pct)).toFixed(1) + "%";
+    };
+
+    // 4. Calculate averages and update the page
+    document.getElementById("avgHours").textContent = (totalHours / count).toFixed(1) + " hours";
+    document.getElementById("avgDistractions").textContent = toPercent(totalDistractions);
+    document.getElementById("avgMentalHealth").textContent = toPercent(totalMentalHealth);
+    document.getElementById("avgSleepQuality").textContent = toPercent(totalSleepQuality);
+    document.getElementById("avgSleepDeficiency").textContent = toPercent(totalSleepDeficiency);
 
     if (totalEntriesEl) {
         totalEntriesEl.textContent = count;
     }
 }
 
+// Load initial averages immediately
 loadAnalytics();
+
+// 5. Listen for new quiz submissions in real time
+supabaseClient
+    .channel("live-sleep-analytics")
+    .on(
+        "postgres_changes",
+        {
+            event: "*", // Updates on INSERT, UPDATE, or DELETE
+            schema: "public",
+            table: "calcWeights"
+        },
+        () => {
+            loadAnalytics();
+        }
+    )
+    .subscribe();
+
+
+setInterval(loadAnalytics, 5000);

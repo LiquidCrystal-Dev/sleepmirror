@@ -7,8 +7,20 @@ async function displayAnalysis(distractions, mentalHealth, sleepQuality, sleepDe
     const analysisDiv2 = document.getElementById("analysisDiv2");
     const analysisDiv3 = document.getElementById("analysisDiv3");
 
+    // set to the default positive responses
+
+    analysisDiv1.textContent = "Your sleep is looking overall healthy, our questionaire could not detect any major areas for improvement.";
+    analysisDiv2.textContent = "In general, some good tips are to practice a breathing technique such as the square breathing technique in order to relax and slow your heartbeat before bed. It's easy and it works.";
+    analysisDiv3.textContent = "Additionally, not using your phone or being exposed to blue light before bed is an instant booster of sleep. Blue light tricks your brain into thinking it's daytime, which makes it much more difficult to fall asleep.";
+
+    // test for negative responses and replace.
+
      if (sleepDeficiency < -2) {
-        analysisDiv.textContent = analysis.lowSleepDeficiency[0];
+
+
+        analysisDiv1.textContent = analysis.lowSleepDeficiency[0];
+        analysisDiv2.textContent = analysis.lowSleepDeficiency[1];
+        analysisDiv3.textContent = analysis.lowSleepDeficiency[2];
     }
 
     if (distractions < 0) {
@@ -18,12 +30,18 @@ async function displayAnalysis(distractions, mentalHealth, sleepQuality, sleepDe
     }
 
     if (mentalHealth < 0) {
-        analysisDiv.textContent = analysis.lowMentalHealth[0];
+        analysisDiv1.textContent = analysis.lowMentalHealth[0];
+        analysisDiv2.textContent = analysis.lowMentalHealth[1];
+        analysisDiv3.textContent = analysis.lowMentalHealth[2];
     }
 
     if (sleepQuality < 0) {
-        analysisDiv.textContent = analysis.lowSleepQuality[0];
+        analysisDiv1.textContent = analysis.lowSleepQuality[0];
+        analysisDiv2.textContent = analysis.lowSleepQuality[1];
+        analysisDiv3.textContent = analysis.lowSleepQuality[2];
     }
+
+    // send to the ai
 
    getAIAnalysis(hours, distractions, mentalHealth, sleepQuality, sleepDeficiency);
 }

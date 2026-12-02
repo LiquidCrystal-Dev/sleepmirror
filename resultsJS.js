@@ -230,4 +230,9 @@ window.addEventListener("load", function () {
       loader.classList.add("hidden");
     });
 
+const { data, error } = await supabaseClient
+            .from("calcWeights")
+            .select("*")
+            .eq("uuid", user.id)
+            .order("created_at", { ascending: false });
     

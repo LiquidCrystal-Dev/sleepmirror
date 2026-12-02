@@ -3,8 +3,12 @@ const supabaseClient = supabase.createClient(
     "sb_publishable_lPeE6Kk2OsNJcojj73mG8w_lYsyUAIX"
 );
 
+function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+}
+
 async function loadAnalytics() {
-    // 1. Fetch all saved rows from calcWeights
     const { data, error } = await supabaseClient
         .from("calcWeights")
         .select("hours, distractionsWeight, mentalHealthWeight, sleepQualityWeight, sleepDeficiencyWeight");
@@ -14,15 +18,17 @@ async function loadAnalytics() {
         return;
     }
 
-    const totalEntriesEl = document.getElementById("totalEntries");
-
-    // 2. Handle empty database state
+    // Handle empty database state cleanly
     if (!data || data.length === 0) {
-        if (totalEntriesEl) totalEntriesEl.textContent = "0";
+        setText("totalEntries", "0");
+        setText("avgHours", "0.0 hours");
+        setText("avgDistractions", "--");
+        setText("avgMentalHealth", "--");
+        setText("avgSleepQuality", "--");
+        setText("avgSleepDeficiency", "--");
         return;
     }
 
-    // 3. Sum every column across all rows
     let totalHours = 0;
     let totalDistractions = 0;
     let totalMentalHealth = 0;
@@ -45,28 +51,22 @@ async function loadAnalytics() {
         return Math.max(0, Math.min(100, pct)).toFixed(1) + "%";
     };
 
-    // 4. Calculate averages and update the page
-    document.getElementById("avgHours").textContent = (totalHours / count).toFixed(1) + " hours";
-    document.getElementById("avgDistractions").textContent = toPercent(totalDistractions);
-    document.getElementById("avgMentalHealth").textContent = toPercent(totalMentalHealth);
-    document.getElementById("avgSleepQuality").textContent = toPercent(totalSleepQuality);
-    document.getElementById("avgSleepDeficiency").textContent = toPercent(totalSleepDeficiency);
-
-    if (totalEntriesEl) {
-        totalEntriesEl.textContent = count;
-    }
+    setText("totalEntries", count);
+    setText("avgHours", (totalHours / count).toFixed(1) + " hours");
+    setText("avgDistractions", toPercent(totalDistractions));
+    setText("avgMentalHealth", toPercent(totalMentalHealth));
+    setText("avgSleepQuality", toPercent(totalSleepQuality));
+    setText("avgSleepDeficiency", toPercent(totalSleepDeficiency));
 }
 
-// Load initial averages immediately
 loadAnalytics();
 
-// 5. Listen for new quiz submissions in real time
 supabaseClient
     .channel("live-sleep-analytics")
     .on(
         "postgres_changes",
         {
-            event: "*", // Updates on INSERT, UPDATE, or DELETE
+            event: "*",
             schema: "public",
             table: "calcWeights"
         },
@@ -76,5 +76,5 @@ supabaseClient
     )
     .subscribe();
 
-
 setInterval(loadAnalytics, 5000);
+
